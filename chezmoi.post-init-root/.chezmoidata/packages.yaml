@@ -56,6 +56,7 @@ packages:
     workstation:
       taps:
         - rtk-ai/tap
+        - karinushka/paneru
       brews:
         - rtk-ai/tap/rtk
       casks:
