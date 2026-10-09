@@ -58,7 +58,8 @@ packages:
         - rtk-ai/tap
         - karinushka/paneru
       brews:
-        - rtk-ai/tap/rtk
+        - "paneru"
+        - "rtk-ai/tap/rtk"
       casks:
         - "cleanshot"
         - "clop"
@@ -135,6 +136,4 @@ packages:
       - "projclean"
       - "tree-sitter-cli"
     workstation:
-      - "paneru"
     personal:
-      - "paneru"
