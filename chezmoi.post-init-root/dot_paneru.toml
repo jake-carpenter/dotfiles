@@ -1,7 +1,20 @@
 # syntax=toml
 
 [options]
-preset_column_widths = [ 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50, 0.66, 0.75, 0.90, 1.00 ]
+preset_column_widths = [
+  0.10,
+  0.15,
+  0.20,
+  0.25,
+  0.30,
+  0.35,
+  0.40,
+  0.50,
+  0.66,
+  0.75,
+  0.90,
+  1.00,
+]
 animation_speed = 30
 auto_center = false
 sliver_width = 20
@@ -9,28 +22,41 @@ focus_follows_mouse = false
 mouse_follows_focus = false
 
 [bindings]
-window_resize = "rctrl - g"
-window_shrink = "rctrl - s"
+# Focus
 window_focus_west = ["rctrl - j", "rctrl - leftarrow"]
 window_focus_east = ["rctrl - l", "rctrl - rightarrow"]
 window_focus_north = ["rctrl - i", "rctrl - uparrow"]
 window_focus_south = ["rctrl - k", "rctrl - downarrow"]
 window_focus_first = "rctrl - y"
 window_focus_last = "rctrl - p"
+window_virtual_north = "rctrl - ,"
+window_virtual_south = "rctrl - ."
+
+# Sizing
+window_fullwidth = "rctrl - f"
+window_resize = "rctrl - g"
+window_shrink = "rctrl - s"
+window_equalize = "rctrl - e"
+window_vertical_resize = "rctrl - m"
+window_vertical_shrink = "rctrl - n"
+
+# Movement
 window_swap_west = "rctrl - u"
 window_swap_east = "rctrl - o"
 window_center = "rctrl - c"
-window_fullwidth = "rctrl - f"
-window_manage = "rctrl - t"
-window_stack = "rctrl - ["
-window_unstack = "rctrl - ]"
-window_equalize = "rctrl - e"
-window_nextdisplay = "rctrl - v"
-window_virtual_north = "rctrl - ,"
-window_virtual_south = "rctrl - ."
 window_virtualmove_north = "rctrl - z"
 window_virtualmove_south = "rctrl - x"
-mouse_nextdisplay = "rctrl - b"
+window_nextdisplay = "rctrl - 1"
+window_stack = "rctrl - ["
+window_unstack = "rctrl - ]"
+
+# Togggles
+window_manage = "rctrl - t"
+window_raise_floating = "rctrl - v"
+window_togglefloatlayer = "rctrl - b"
+window_copyrule = "rctrl - /"
+window_snap = "rctrl - d"
+restart = "ralt + shift - q"
 quit = "ralt - q"
 
 [decorations.inactive.dim]
