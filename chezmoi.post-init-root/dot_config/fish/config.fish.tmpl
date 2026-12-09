@@ -77,6 +77,11 @@ set -gx DOTNET_CLI_TELEMETRY_OPTOUT 1
 set -gx DOTNET_SKIP_FIRST_TIME_EXPERIENCE 1
 fish_add_path $HOME/.dotnetup
 
+# atuin
+if status is-interactive
+  atuin init fish | source
+end
+
 # abbr (aliases)
 abbr -a rm rip
 abbr -a vim hx
@@ -88,6 +93,7 @@ abbr -a gti git
 abbr -a gb "gitin branch"
 abbr -a gs "gitin status"
 abbr -a gl "gitin log"
+abbr -a lz lazygit
 
 {{- if eq .chezmoi.config.destDir "/Users/a089947" }}
 
