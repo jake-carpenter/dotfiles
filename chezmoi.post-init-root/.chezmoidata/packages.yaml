@@ -71,7 +71,6 @@ packages:
         - "devutils"
         - "easyfind"
         - "expo-orbit"
-        - "kaleidoscope"
         - "keka"
         - "obsidian"
         - "orbstack"
