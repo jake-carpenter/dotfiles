@@ -60,7 +60,6 @@ packages:
         - karinushka/paneru
       brews:
         - "paneru"
-        - "rtk-ai/tap/rtk"
       casks:
         - "cleanshot"
         - "clop"
