@@ -78,7 +78,7 @@ packages:
         - "raycast"
         - "ticktick"
         - "visual-studio-code"
-        - "xcodes-app"
+        - "xcodes"
         - "zen"
     personal:
       taps:
