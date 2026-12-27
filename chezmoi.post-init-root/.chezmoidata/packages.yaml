@@ -75,14 +75,10 @@ packages:
         - "obsidian"
         - "orbstack"
         - "pearcleaner"
-        - "postman"
-        - "proxyman"
         - "raycast"
-        - "stats"
         - "ticktick"
         - "visual-studio-code"
         - "xcodes-app"
-        - "zed"
         - "zen"
     personal:
       taps:
