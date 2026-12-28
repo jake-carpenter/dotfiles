@@ -38,7 +38,7 @@ window_resize = "rctrl - g"
 window_shrink = "rctrl - s"
 window_equalize = "rctrl - e"
 window_vertical_resize = "rctrl - m"
-window_vertical_shrink = "rctrl - n"
+window_vertical_step_grow = "rctrl - n"
 
 # Movement
 window_swap_west = "rctrl - u"
@@ -58,6 +58,7 @@ window_copyrule = "rctrl - /"
 window_snap = "rctrl - d"
 restart = "ralt + shift - q"
 quit = "ralt - q"
+overview = "rctrl - 1"
 
 [decorations.inactive.dim]
 opacity = -0.05
@@ -69,8 +70,8 @@ width = 2.0
 radius = "auto"
 
 [swipe]
-sensitivity = 0.2
-deceleration = 10.0
+sensitivity = 0.5
+deceleration = 1.0
 
 [swipe.gesture]
 fingers_count = 4
@@ -117,3 +118,11 @@ floating = false
 title = ".*"
 bundle_id = "com.cisco.secureclient.gui"
 floating = true
+
+[windows.device_hub]
+title = ".*"
+bundle_id = "com.apple.dt.Devices"
+manage = true
+role = "AXWindow"
+subrole = "AXStandardWindow"
+
