@@ -31,7 +31,3 @@ echo -e ""(set_color green)"✓"(set_color normal)" gh"
 # git
 wget -qO ~/.config/fish/completions/git.fish https://raw.githubusercontent.com/fish-shell/fish-shell/master/share/completions/git.fish
 echo -e ""(set_color green)"✓"(set_color normal)" git"
-
-# volta
-volta completions fish >~/.config/fish/completions/volta.fish
-echo -e ""(set_color green)"✓"(set_color normal)" volta"

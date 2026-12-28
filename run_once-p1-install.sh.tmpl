@@ -1,141 +1,100 @@
 #!/usr/bin/env bash
 set -e
 
-{{ $isUbuntu := and (hasKey .chezmoi.osRelease "id") (eq .chezmoi.osRelease.id "ubuntu") }}
 {{ $isMacOS := eq .chezmoi.os "darwin" }}
+{{ $isUbuntu := and (hasKey .chezmoi.osRelease "id") (eq .chezmoi.osRelease.id "ubuntu") }}
 
-{{ if $isMacOS }}
-  # Install Homebrew if missing
-  if ! command -v brew >/dev/null; then
-    echo
-    echo "🚀 Installing homebrew"
-    echo -e "\033[90m[debug]: Ran from run_once-p1-install.sh\033[0m"
-    echo "─────────────────────────────────────────"
-    echo "🚨 YOU WILL BE ASKED FOR YOUR PASSWORD"
-    echo
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    echo "eval \"\$(\/opt\/homebrew\/bin\/brew shellenv)\"" >> "$HOME"/.zshrc
-    echo "\033[92m✓\033[0m Homebrew installed successfully"
-  fi
+# ── Homebrew ─────────────────────────────────────────────────────────────────
+if ! command -v brew >/dev/null 2>&1; then
+  echo
+  echo "🚀 Installing Homebrew"
+  echo -e "\033[90m[debug]: Ran from run_once-p1-install.sh\033[0m"
+  echo "─────────────────────────────────────────"
+  echo "🚨 YOU WILL BE ASKED FOR YOUR PASSWORD"
+  echo
 
-  # Setup Homebrew environment for this shell
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-{{ else if $isUbuntu }}
-    echo
-    echo "🚀 Installing Ubuntu dependencies"
-    echo -e "\033[90m[debug]: Ran from run_once-p1-install.sh\033[0m"
-    echo "─────────────────────────────────────────"
-    echo "🚨 YOU WILL BE ASKED FOR YOUR PASSWORD"
-    echo
-    echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME"/.bashrc
-    sudo apt install -y software-properties-common unzip git
+  {{ if $isUbuntu }}
+  # Homebrew on Linux needs these before its installer will run.
+  sudo apt update
+  sudo apt install -y build-essential curl file git procps
+  {{ end }}
 
-{{ end }}
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-# Install fish if missing
-if ! command -v fish >/dev/null; then
+  {{ if $isMacOS }}
+  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zshrc"
+  {{ else }}
+  echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"' >> "$HOME/.bashrc"
+  {{ end }}
+  echo -e "\033[92m✓\033[0m Homebrew installed successfully"
+fi
+
+# Setup Homebrew environment for this shell (install location differs per OS)
+BREW_BIN="$(command -v brew || true)"
+if [ -z "$BREW_BIN" ]; then
+  {{ if $isMacOS }}
+  BREW_BIN="/opt/homebrew/bin/brew"
+  {{ else }}
+  BREW_BIN="/home/linuxbrew/.linuxbrew/bin/brew"
+  {{ end }}
+fi
+eval "$("$BREW_BIN" shellenv)"
+
+# Refresh brew's package source so subsequent installs resolve.
+brew update
+
+# ── fish ─────────────────────────────────────────────────────────────────────
+if ! command -v fish >/dev/null 2>&1; then
   echo
   echo "🚀 Installing fish"
   echo "─────────────────────────────────────────"
-  {{ if $isMacOS }}
-    brew install fish
-  {{ else if $isUbuntu }}
-    sudo add-apt-repository -y ppa:fish-shell/release-4
-    sudo apt update
-    sudo apt install -y fish
-  {{ end }}
-
-  echo "\033[92m✓\033[0m Fish shell installed successfully"
+  brew install -y fish
+  echo -e "\033[92m✓\033[0m Fish shell installed successfully"
 fi
 
-# Install pnpm if missing
-if ! command -v pnpm >/dev/null; then
-  echo
-  echo "🚀 Installing pnpm"
-  echo "─────────────────────────────────────────"
-  {{ if not $isMacOS }}
-    curl -fsSL https://get.pnpm.io/install.sh | sh -
-  {{ else }}
-    brew install pnpm
-  {{ end }}
-  echo "\033[92m✓\033[0m pnpm installed successfully"
-fi
-
-# Install bun if missing
-if ! command -v bun >/dev/null; then
-  echo
-  echo "🚀 Installing bun"
-  echo "─────────────────────────────────────────"
-  curl -fsSL https://bun.sh/install | bash
-  # Add bun to PATH for this session
-  export PATH="$HOME/.bun/bin:$PATH"
-
-  {{ if not $isMacOS }}
-    # Add bun to .zshrc
-    echo "export BUN_INSTALL=\"$HOME\/.bun\"" >> "$HOME/.zshrc"
-    echo "export PATH=\"$BUN_INSTALL/bin:\$PATH\"" >> "$HOME/.zshrc"
-  {{ end }}
-  echo "\033[92m✓\033[0m bun installed successfully"
-fi
-
-# Install fnm if missing
-if ! command -v fnm >/dev/null; then
-  echo
-  echo "🚀 Installing fnm"
-  echo "─────────────────────────────────────────"
-  curl -fsSL https://fnm.vercel.app/install | bash -s
-  # Source fnm environment for this session
-  
-  export PATH="$HOME/.local/share/fnm:$PATH"
-  eval "$(fnm env)"
-  echo "\033[92m✓\033[0m fnm installed successfully"
-fi
-
-# fisher
+# ── fisher ───────────────────────────────────────────────────────────────────
 if [ ! -f "$HOME/.config/fish/functions/fisher.fish" ]; then
   echo
   echo "🚀 Installing fisher"
   echo "─────────────────────────────────────────"
-  {{ if not $isMacOS }}
-    fish -c "curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher"
-  {{ else }}
-    brew install fisher
-  {{ end }}
-
-  echo "\033[92m✓\033[0m fisher installed successfully"
+  fish -c 'curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher'
+  echo -e "\033[92m✓\033[0m fisher installed successfully"
 fi
 
-# Install LTS NodeJS
-if ! command -v node &> /dev/null; then
+# ── mise ─────────────────────────────────────────────────────────────────────
+if ! command -v mise >/dev/null 2>&1; then
   echo
-  echo "🚀 Installing latest LTS NodeJS"
+  echo "🚀 Installing mise"
   echo "─────────────────────────────────────────"
-  fnm install --lts
-  echo "\033[92m✓\033[0m NodeJS installed successfully"
+  brew install -y mise
+  echo -e "\033[92m✓\033[0m mise installed successfully"
 fi
 
-# Install Rust
-{{ if $isUbuntu }}
-  if ! command -v rustup >/dev/null; then
-    echo
-    echo "🚀 Installing Rust / cargo"
-    sudo apt install rustup rustc -y
-    rustup default stable
-  fi
+# Activate mise for this script's bash session ...
+eval "$(mise activate bash)"
+
+# ... and for the login shell of this OS (fish gets it via config.fish).
+{{ if $isMacOS }}
+echo 'eval "$(mise activate zsh)"' >> "$HOME/.zshrc"
+{{ else }}
+echo 'eval "$(mise activate bash)"' >> "$HOME/.bashrc"
 {{ end }}
 
-# Install proper chezmoi
-if ! command -v chezmoi >/dev/null; then
+# ── Toolchains via mise ──────────────────────────────────────────────────────
+echo
+echo "🚀 Installing node@lts and rust@latest via mise"
+echo "─────────────────────────────────────────"
+mise use -g node@lts
+mise use -g rust@latest
+echo -e "\033[92m✓\033[0m node@lts and rust@latest installed successfully"
+
+# ── chezmoi ──────────────────────────────────────────────────────────────────
+if ! command -v chezmoi >/dev/null 2>&1; then
   echo
   echo "🚀 Installing chezmoi"
   echo "─────────────────────────────────────────"
-  {{ if not (eq .chezmoi.os "darwin") }}
-    sh -c "$(curl -fsLS get.chezmoi.io/lb)"
-  {{ else }}
-    brew install chezmoi
-  {{ end }}
-
-  echo "\033[92m✓\033[0m chezmoi installed successfully"
+  brew install -y chezmoi
+  echo -e "\033[92m✓\033[0m chezmoi installed successfully"
 fi
 
 echo chezmoi.post-init-root > .local/share/chezmoi/.chezmoiroot

@@ -1,0 +1,57 @@
+#!/usr/bin/env fish
+
+# Hash the packages file to trigger a change here when there's a change there.
+# packages.yaml hash: {{ include ".chezmoidata/packages.yaml" | sha256sum }}
+
+# Homebrew runs on macOS and on Linux (Linuxbrew); skip hosts without it.
+if not command -q brew
+  exit 0
+end
+
+# Resolve this host's packages from the manifest. The pkg-list template applies
+# the os/groups rules defined in packages.yaml.
+set taps
+set brews
+set casks
+{{ template "pkg-list" (dict "data" . "src" "tap" "var" "taps") }}
+{{ template "pkg-list" (dict "data" . "src" "brew" "var" "brews") }}
+{{ template "pkg-list" (dict "data" . "src" "cask" "var" "casks") }}
+
+# Report the groups this host belongs to.
+set profiles
+{{ if has .chezmoi.fqdnHostname .systems.workstation }}set -a profiles workstation
+{{ end }}{{ if has .chezmoi.fqdnHostname .systems.server }}set -a profiles server
+{{ end }}{{ if has .chezmoi.fqdnHostname .systems.personal }}set -a profiles personal
+{{ end }}
+set profile_str "base"
+if test (count $profiles) -gt 0
+  set profile_str "base, "(string join ", " $profiles)
+end
+
+echo
+echo -e "This system is in the following profiles: "(set_color green)$profile_str(set_color normal)
+echo "🚀 Tapping brew formulae and installing packages"
+echo "─────────────────────────────────────────"
+
+# Formulae
+for tap in $taps
+  brew trust "$tap"
+
+  if not brew tap 2>/dev/null | grep -q "$tap"
+    echo -e ""(set_color red)"✗"(set_color normal)" $tap"
+    brew tap "$tap"
+  else
+    echo -e ""(set_color green)"✓"(set_color normal)" $tap"
+  end
+end
+
+# Packages
+set brewfile_content ""
+for brew_pkg in $brews
+  set brewfile_content "$brewfile_content\nbrew \"$brew_pkg\""
+end
+for cask in $casks
+  set brewfile_content "$brewfile_content\ncask \"$cask\""
+end
+
+echo -e "$brewfile_content" | brew bundle --file=-

@@ -1,0 +1,37 @@
+{{- /*
+Emit `set -a <var> "<name>"` fish lines for every entry of `.src` that applies
+to the current host. Args: dict "data" . "src" <source> "var" <fish var>.
+
+The host context is derived once here so no script repeats the rules:
+  os     = darwin | ubuntu   (ubuntu detected via /etc/os-release id)
+  groups = the host's groups from systems.yaml (a host may be in several)
+An entry matches when its os (or the source default) intersects the host os
+and its groups (if it declares any) intersect the host groups.
+
+Optional args `os` and `groups` override the derived host context, so you can
+ask "what would <src> select on an ubuntu server?" without being on one:
+  chezmoi execute-template '{{ template "pkg-list" (dict "data" . "src" "apt" "var" "p" "os" "ubuntu" "groups" (list "server")) }}'
+*/ -}}
+{{- $d := .data -}}
+{{- $src := .src -}}
+{{- $var := .var -}}
+{{- $os := $d.chezmoi.os -}}
+{{- if and (eq $os "linux") (hasKey $d.chezmoi.osRelease "id") (eq $d.chezmoi.osRelease.id "ubuntu") -}}
+{{- $os = "ubuntu" -}}
+{{- end -}}
+{{- if index . "os" }}{{ $os = index . "os" }}{{ end -}}
+{{- $groups := list -}}
+{{- if has $d.chezmoi.fqdnHostname $d.systems.workstation -}}{{- $groups = append $groups "workstation" -}}{{- end -}}
+{{- if has $d.chezmoi.fqdnHostname $d.systems.server -}}{{- $groups = append $groups "server" -}}{{- end -}}
+{{- if has $d.chezmoi.fqdnHostname $d.systems.personal -}}{{- $groups = append $groups "personal" -}}{{- end -}}
+{{- if index . "groups" }}{{ $groups = index . "groups" }}{{ end -}}
+{{- $def := index $d.package_defaults $src -}}
+{{- range $e := index $d.packages $src -}}
+{{- $eos := or (index $e "os") (index $def "os") -}}
+{{- $egrp := or (index $e "groups") (index $def "groups") -}}
+{{- $hit := false -}}
+{{- range $g := $egrp -}}{{- if has $g $groups -}}{{- $hit = true -}}{{- end -}}{{- end -}}
+{{- if and (or (not $eos) (has $os $eos)) (or (not $egrp) $hit) }}
+set -a {{ $var }} {{ index $e "name" | quote }}
+{{- end -}}
+{{- end -}}

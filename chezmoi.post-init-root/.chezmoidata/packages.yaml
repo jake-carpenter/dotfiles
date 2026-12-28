@@ -1,133 +1,158 @@
+# Declarative package manifest consumed by the run_once_* scripts.
+#
+# ── Selection model ───────────────────────────────────────────────────────────
+# Every entry is a mapping:  { name: <string>, os: [ ... ], groups: [ ... ] }
+#   name   – the formula/cask/tap/package/crate, verbatim.
+#   os     – platforms the entry is for. Default: package_defaults.<source>.os.
+#            Omit everywhere => all platforms.
+#   groups – groups (see systems.yaml) that should receive the entry. A host
+#            may belong to several groups. Default: package_defaults.<source>.groups.
+#            Omit everywhere => every host.
+#
+# An entry is installed on a host when ALL of:
+#   * its source is handled by the running script, and
+#   * entry os  ∩ { darwin | ubuntu }        (os omitted => matches), and
+#   * entry groups ∩ host groups             (groups omitted => matches).
+#
+# Sources (top-level keys under `packages`):
+#   tap        Homebrew taps        -> brew tap
+#   brew       Homebrew formulae    -> brew bundle
+#   cargo      Cargo crates         -> mise use cargo:<crate>
+#   npm        npm packages         -> mise use npm:<package>
+#   snap       Snap packages        -> snap install
+#
+# `package_defaults` supplies the per-source os fallback so entries only carry
+# `os` when they differ. To run Linuxbrew on Ubuntu hosts, flip brew/tap/cask
+# to `os: [darwin, ubuntu]` (or set os on individual entries).
+
+package_defaults:
+  tap: { os: [darwin, ubuntu] }
+  brew: { os: [darwin, ubuntu] }
+  cask: { os: [darwin], groups: [workstation] }
+  apt-repo: { os: [ubuntu] }
+  apt: { os: [ubuntu] }
+  cargo: {}
+  npm: {}
+  snap: { os: [ubuntu] }
+
 packages:
-  darwin:
-    base:
-      taps:
-        - easyxdc/tap
-        - eth-p/software
-        - isacikgoz/taps
-      brews:
-        - "attempt-cli"
-        - "bat"
-        - "btop"
-        - "ca-certificates"
-        - "chezmoi"
-        - "docker"
-        - "EasyXdc/tap/ports-rs"
-        - "eza"
-        - "fastlane"
-        - "fastfetch"
-        - "fd"
-        - "fish"
-        - "gh"
-        - "git"
-        - "gitin"
-        - "helix"
-        - "hyperfine"
-        - "jq"
-        - "marksman"
-        - "neovim"
-        - "ports-rs"
-        - "pyenv"
-        - "python-lsp-server"
-        - "rbenv"
-        - "rip2"
-        - "ripgrep"
-        - "rust"
-        - "rust-analyzer"
-        - "superfile"
-        - "uv"
-        - "volta"
-        - "watchman"
-        - "wget"
-        - "yamllint"
-        - "yq"
+  tap:
+    - name: easyxdc/tap # ports-rs
+      os: [darwin]
+    - name: eth-p/software # bat-extras
+    - name: isacikgoz/taps # gitin
+    - name: rtk-ai/tap # rtk
+      groups: [workstation]
+    - name: karinushka/paneru
+      groups: [workstation]
 
-      casks:
-        - "1password"
-        - "1password-cli"
-        - "font-monaspace"
-    server:
-      taps:
-      brews:
-      casks:
-        - "orbstack"
-        - "raycast"
-        - "xcodes-app"
-        - "zen"
-    workstation:
-      taps:
-        - rtk-ai/tap
-        - karinushka/paneru
-      brews:
-        - "paneru"
-      casks:
-        - "cleanshot"
-        - "clop"
-        - "devcleaner"
-        - "font-atkinson-hyperlegible"
-        - "font-monaspace"
-        - "devutils"
-        - "easyfind"
-        - "expo-orbit"
-        - "keka"
-        - "obsidian"
-        - "orbstack"
-        - "pearcleaner"
-        - "raycast"
-        - "ticktick"
-        - "visual-studio-code"
-        - "xcodes"
-        - "zen"
-    personal:
-      taps:
-      brews:
-      casks:
+  brew:
+    - name: attempt-cli
+    - name: bat
+    - name: bat-extras
+    - name: btop
+    - name: ca-certificates
+    - name: chezmoi
+    - name: docker
+      os: [darwin]
+    - name: EasyXdc/tap/ports-rs
+      os: [darwin]
+    - name: eza
+    - name: fastlane
+      groups: [workstation]
+    - name: fastfetch
+    - name: fd
+    - name: fish
+    - name: gh
+    - name: git
+      os: [darwin]
+    - name: gitin
+    - name: go-task
+    - name: helix
+    - name: hunk
+    - name: hyperfine
+    - name: iproute2mac
+      os: [darwin]
+    - name: jq
+    - name: lazygit
+    - name: marksman
+    - name: mise
+    - name: neovim
+    - name: ports-rs
+      os: [darwin]
+    - name: python-lsp-server
+    - name: rip2
+    - name: ripgrep
+    - name: rust-analyzer
+    - name: tree-sitter-cli
+    - name: uv
+    - name: watchman
+      os: [darwin]
+    - name: wget
+    - name: yamllint
+    - name: yq
+    - name: paneru
+      groups: [workstation]
+      os: [darwin]
 
-  ubuntu:
-    base:
-      repos:
-        - "ppa:zhangsongcui3371/fastfetch"
-        - "ppa:maveonair/helix-editor"
-      packages:
-        - "bat"
-        - "btop"
-        - "eza"
-        - "fastfetch"
-        - "git"
-        - "git-delta"
-        - "gh"
-        - "helix"
-        - "hyperfine"
-        - "jq"
-        - "rustup"
-        - "wget"
-        - "yamllint"
-        - "yq"
+  cask:
+    - name: 1password
+      groups: [workstation, server]
+    - name: 1password-cli
+      groups: [workstation, server]
+    - name: font-monaspace
+      groups: [workstation, server]
+    - name: cleanshot
+    - name: clop
+    - name: devcleaner
+      groups: [workstation, server]
+    - name: devutils
+    - name: easyfind
+    - name: expo-orbit
+    - name: font-atkinson-hyperlegible
+    - name: keka
+    - name: obsidian
+    - name: orbstack
+      groups: [workstation, server]
+    - name: pearcleaner
+    - name: raycast
+      groups: [workstation, server]
+    - name: ticktick
+    - name: xcodes
+      groups: [workstation, server]
+    - name: zen
+      groups: [workstation, server]
 
-  npm:
-    base:
-      - "@microsoft/compose-language-service"
-      - "@tailwindcss/language-server"
-      - "bash-language-server"
-      - "dockerfile-language-server-nodejs"
-      - "fish-lsp"
-      - "sql-language-server"
-      - "svelte-language-server"
-      - "typescript"
-      - "typescript-language-server"
-      - "typescript-svelte-plugin"
-      - "vscode-langservers-extracted"
-      - "yaml-language-server"
+  apt-repo: []
 
-    server:
-    workstation:
-    personal:
+  apt:
+    - name: git
+    - name: snapd
+
+  snap:
+    - name: docker
 
   cargo:
-    base:
-      # Future problem: cargo-update needs libssl-dev on Ubuntu
-      - "cargo-update"
-      - "projclean"
-      - "tree-sitter-cli"
-    workstation:
-    personal:
+    - name: projclean
+
+  npm:
+    - name: "@microsoft/compose-language-service"
+      groups: [workstation, server]
+    - name: "@tailwindcss/language-server"
+      groups: [workstation]
+    - name: bash-language-server
+      groups: [workstation, server]
+    - name: dockerfile-language-server-nodejs
+      groups: [workstation, server]
+    - name: fish-lsp
+      groups: [workstation, server]
+    - name: sql-language-server
+      groups: [workstation]
+    - name: typescript
+      groups: [workstation]
+    - name: typescript-language-server
+      groups: [workstation]
+    - name: vscode-langservers-extracted
+      groups: [workstation, server]
+    - name: yaml-language-server
+      groups: [workstation, server]
