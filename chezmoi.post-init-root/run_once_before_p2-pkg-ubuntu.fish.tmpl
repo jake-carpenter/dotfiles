@@ -1,0 +1,80 @@
+#!/usr/bin/env fish
+
+# Hash the packages file to trigger a change here when there's a change there.
+# packages.yaml hash: {{ include ".chezmoidata/packages.yaml" | sha256sum }}
+
+{{ $isUbuntu := and (hasKey .chezmoi.osRelease "id") (eq .chezmoi.osRelease.id "ubuntu") }}
+
+{{ if not $isUbuntu }}
+  exit 0
+{{ end }}
+
+# Resolve this host's apt sources and packages, and snap packages, from the
+# manifest. The pkg-list template applies the os/groups rules in packages.yaml.
+set repos
+set packages
+set snap_packages
+{{ template "pkg-list" (dict "data" . "src" "apt-repo" "var" "repos") }}
+{{ template "pkg-list" (dict "data" . "src" "apt" "var" "packages") }}
+{{ template "pkg-list" (dict "data" . "src" "snap" "var" "snap_packages") }}
+
+# ── apt repositories and packages ────────────────────────────────────────────
+echo
+echo "🚀 Applying PPAs/repositories and installing packages for Ubuntu"
+echo "─────────────────────────────────────────"
+
+for repo in $repos
+  # Check if PPA is already added by trying a dry-run
+  if add-apt-repository --dry-run -y $repo 2>&1 | grep -q "Found existing"
+    echo "Repository already exists: $repo"
+  else
+    echo "Adding repository: $repo"
+    sudo add-apt-repository -y $repo
+  end
+end
+
+sudo apt update
+
+if test (count $packages) -gt 0
+  # Check which packages are missing
+  set missing_packages
+
+  for package in $packages
+    if not dpkg -l "$package" 2>/dev/null | grep -q "^ii"
+      set -a missing_packages $package
+    end
+  end
+
+  if test (count $missing_packages) -gt 0
+    echo "Installing missing packages: $missing_packages"
+    sudo apt install -y $missing_packages
+  else
+    echo "All packages are already installed."
+  end
+else
+  echo "No packages to install."
+end
+
+# ── snap packages ────────────────────────────────────────────────────────────
+echo
+echo "🚀 Checking for missing Snap packages"
+echo "─────────────────────────────────────────"
+
+set snap_missing_packages
+
+for package in $snap_packages
+  if snap list "$package" >/dev/null 2>&1
+    echo -e ""(set_color green)"✓"(set_color normal)" $package"
+  else
+    echo -e ""(set_color red)"✗"(set_color normal)" $package"
+    set snap_missing_packages $snap_missing_packages $package
+  end
+end
+
+if test (count $snap_missing_packages) -gt 0
+  echo "🚨 YOU WILL BE ASKED FOR YOUR PASSWORD"
+  sudo snap install $snap_missing_packages
+  echo -e "\n🎉 All missing packages have been installed.\n"
+else
+  echo -e "\nAll packages are already installed.\n"
+end

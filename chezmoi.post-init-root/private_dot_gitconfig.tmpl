@@ -30,16 +30,10 @@
 [diff]
   colorMoved = default
   algorithm = histogram
-  tool = Kaleidoscope
 
 [difftool]
   prompt = false
   trustExitCode = true
-  
-{{ if has .chezmoi.fqdnHostname .systems.workstation -}}
-[difftool "Kaleidoscope"]
-  cmd = "ksdiff --partial-changeset --relative-path \"$MERGED\" -- \"$LOCAL\" \"$REMOTE\""
-{{- end }}
 
 [fetch]
   prune = true
@@ -67,16 +61,9 @@
 
 [merge]
   conflictstyle = zdiff3
-  tool = Kaleidoscope
 
 [mergetool]
   prompt = false
-
-{{ if has .chezmoi.fqdnHostname .systems.workstation -}}
-[mergetool "Kaleidoscope"]
-  cmd = "ksdiff --merge --output \"$MERGED\" --base \"$BASE\" -- \"$LOCAL\" --snapshot \"$REMOTE\" --snapshot"
-  trustExitCode = true
-{{- end }}
 
 [pull]
   rebase = true

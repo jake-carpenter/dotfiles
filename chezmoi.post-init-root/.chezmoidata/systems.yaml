@@ -1,6 +1,7 @@
 systems:
   server:
     - "M4K70RY2XJ"
+    - "bee"
   workstation:
     - "JakesMBP"
     - "FXLVQP4WPV"

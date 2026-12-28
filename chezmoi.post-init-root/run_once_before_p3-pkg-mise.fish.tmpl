@@ -1,0 +1,51 @@
+#!/usr/bin/env fish
+
+# Hash the packages file to trigger a change here when there's a change there.
+# packages.yaml hash: {{ include ".chezmoidata/packages.yaml" | sha256sum }}
+
+# Make sure mise-managed tools (cargo, npm) are on PATH even when this script
+# runs from a non-interactive shell without mise activated.
+if test -d "$HOME/.local/share/mise/shims"
+  fish_add_path --global --prepend "$HOME/.local/share/mise/shims"
+end
+
+# Resolve this host's cargo and npm packages from the manifest. The pkg-list
+# template applies the os/groups rules defined in packages.yaml.
+set cargo_packages
+set npm_packages
+{{ template "pkg-list" (dict "data" . "src" "cargo" "var" "cargo_packages") }}
+{{ template "pkg-list" (dict "data" . "src" "npm" "var" "npm_packages") }}
+
+# Check mise's registry, not `mise which`: that falls back to PATH and would
+# see a stray externally-installed binary instead of a mise-managed one.
+function check_backend --argument-names backend label
+  # Remaining args are the package list ($var expands to one arg per element).
+  set packages $argv[3..-1]
+  echo
+  echo "🚀 Checking for missing $label packages"
+  echo "─────────────────────────────────────────"
+
+  set missing_packages
+
+  for package in $packages
+    set -l installed (mise ls "$backend:$package" 2>/dev/null)
+    if test -z "$installed"
+      echo -e ""(set_color red)"✗"(set_color normal)" $package"
+      set missing_packages $missing_packages $package
+    else
+      echo -e ""(set_color green)"✓"(set_color normal)" $package"
+    end
+  end
+
+  if test (count $missing_packages) -gt 0
+    for package in $missing_packages
+      mise use -g "$backend:$package"
+    end
+    echo -e "\n🎉 All missing packages have been installed.\n"
+  else
+    echo -e "\nAll packages are already installed.\n"
+  end
+end
+
+check_backend cargo Cargo $cargo_packages
+check_backend npm NPM $npm_packages
