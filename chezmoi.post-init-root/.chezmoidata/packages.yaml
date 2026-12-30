@@ -89,6 +89,9 @@ packages:
     - name: watchman
       os: [darwin]
     - name: wget
+    - name: xcodes
+      groups: [workstation, server]
+      os: [darwin]
     - name: yamllint
     - name: yq
     - name: paneru
@@ -118,8 +121,6 @@ packages:
     - name: raycast
       groups: [workstation, server]
     - name: ticktick
-    - name: xcodes
-      groups: [workstation, server]
     - name: zen
       groups: [workstation, server]
 
