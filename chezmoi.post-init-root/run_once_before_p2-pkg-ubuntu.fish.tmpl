@@ -24,35 +24,50 @@ echo "🚀 Applying PPAs/repositories and installing packages for Ubuntu"
 echo "─────────────────────────────────────────"
 
 for repo in $repos
-  # Check if PPA is already added by trying a dry-run
-  if add-apt-repository --dry-run -y $repo 2>&1 | grep -q "Found existing"
-    echo "Repository already exists: $repo"
-  else
-    echo "Adding repository: $repo"
-    sudo add-apt-repository -y $repo
-  end
+    # Check if PPA is already added by trying a dry-run
+    if add-apt-repository --dry-run -y $repo 2>&1 | grep -q "Found existing"
+        echo "Repository already exists: $repo"
+    else
+        echo "Adding repository: $repo"
+        sudo add-apt-repository -y $repo
+    end
+end
+
+if contains docker-ce $packages
+    echo "Adding Docker's official apt repository"
+    sudo apt install -y ca-certificates curl
+    sudo install -m 0755 -d /etc/apt/keyrings
+    sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+    sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+    set codename (sed -n 's/^UBUNTU_CODENAME=//p' /etc/os-release)
+    if test -z "$codename"
+        set codename (sed -n 's/^VERSION_CODENAME=//p' /etc/os-release)
+    end
+
+    echo "deb [arch="(dpkg --print-architecture)" signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $codename stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
 end
 
 sudo apt update
 
 if test (count $packages) -gt 0
-  # Check which packages are missing
-  set missing_packages
+    # Check which packages are missing
+    set missing_packages
 
-  for package in $packages
-    if not dpkg -l "$package" 2>/dev/null | grep -q "^ii"
-      set -a missing_packages $package
+    for package in $packages
+        if not dpkg -l "$package" 2>/dev/null | grep -q "^ii"
+            set -a missing_packages $package
+        end
     end
-  end
 
-  if test (count $missing_packages) -gt 0
-    echo "Installing missing packages: $missing_packages"
-    sudo apt install -y $missing_packages
-  else
-    echo "All packages are already installed."
-  end
+    if test (count $missing_packages) -gt 0
+        echo "Installing missing packages: $missing_packages"
+        sudo apt install -y $missing_packages
+    else
+        echo "All packages are already installed."
+    end
 else
-  echo "No packages to install."
+    echo "No packages to install."
 end
 
 # ── snap packages ────────────────────────────────────────────────────────────
@@ -60,21 +75,26 @@ echo
 echo "🚀 Checking for missing Snap packages"
 echo "─────────────────────────────────────────"
 
+if snap list docker >/dev/null 2>&1
+    echo -e "\n🗑 Removing the docker snap"
+    sudo snap remove docker
+end
+
 set snap_missing_packages
 
 for package in $snap_packages
-  if snap list "$package" >/dev/null 2>&1
-    echo -e ""(set_color green)"✓"(set_color normal)" $package"
-  else
-    echo -e ""(set_color red)"✗"(set_color normal)" $package"
-    set snap_missing_packages $snap_missing_packages $package
-  end
+    if snap list "$package" >/dev/null 2>&1
+        echo -e ""(set_color green)"✓"(set_color normal)" $package"
+    else
+        echo -e ""(set_color red)"✗"(set_color normal)" $package"
+        set snap_missing_packages $snap_missing_packages $package
+    end
 end
 
 if test (count $snap_missing_packages) -gt 0
-  echo "🚨 YOU WILL BE ASKED FOR YOUR PASSWORD"
-  sudo snap install $snap_missing_packages
-  echo -e "\n🎉 All missing packages have been installed.\n"
+    echo "🚨 YOU WILL BE ASKED FOR YOUR PASSWORD"
+    sudo snap install $snap_missing_packages
+    echo -e "\n🎉 All missing packages have been installed.\n"
 else
-  echo -e "\nAll packages are already installed.\n"
+    echo -e "\nAll packages are already installed.\n"
 end

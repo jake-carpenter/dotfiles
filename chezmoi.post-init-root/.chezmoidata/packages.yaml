@@ -128,11 +128,15 @@ packages:
   apt-repo: []
 
   apt:
+    - name: containerd.io
+    - name: docker-buildx-plugin
+    - name: docker-ce
+    - name: docker-ce-cli
+    - name: docker-compose-plugin
     - name: git
     - name: snapd
 
-  snap:
-    - name: docker
+  snap: []
 
   cargo:
     - name: projclean
