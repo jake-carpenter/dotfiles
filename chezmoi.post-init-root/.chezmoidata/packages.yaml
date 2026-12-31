@@ -48,6 +48,7 @@ packages:
 
   brew:
     - name: attempt-cli
+    - name: atuin
     - name: bat
     - name: bat-extras
     - name: btop
